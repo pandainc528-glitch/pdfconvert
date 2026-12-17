@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reproductor · Platino</title>
+    <link rel="stylesheet" href="Style.css">
+</head>
+<body>
+    <header class="barra">
+        <a class="logo" href="Index.html"><span class="logo-marca" aria-hidden="true">▶</span>PLATINO</a>
+        <form class="buscador" action="Index.html" role="search">
+            <input type="search" name="q" id="q" placeholder="Buscar videos…" aria-label="Buscar videos por nombre" autocomplete="off">
+            <button type="submit">Buscar</button>
+        </form>
+    </header>
+
+    <main class="vista">
+        <section class="principal">
+            <div class="pantalla" id="pantalla"></div>
+            <div class="info" id="info">
+                <div class="info-cabecera">
+                    <h1 id="titulo"></h1>
+                    <span class="likes" id="likes"></span>
+                </div>
+                <p class="meta" id="meta"></p>
+                <p class="descripcion" id="descripcion"></p>
+            </div>
+        </section>
+        <aside class="sugeridos">
+            <h2>Videos sugeridos</h2>
+            <div id="lista"></div>
+        </aside>
+    </main>
+
+    <script src="dbvideos.js"></script>
+    <script>
+        const MAX_SUGERENCIAS = 10;
+        const id = new URLSearchParams(location.search).get("id");
+        const actual = videos.find(v => v.id === id);
+        const pantalla = document.getElementById("pantalla");
+
+        function aviso(mensaje, enlace) {
+            const caja = Platino.crear("div", "aviso");
+            caja.append(Platino.crear("p", "", mensaje));
+            if (enlace) {
+                const a = Platino.crear("a", "", enlace.texto);
+                a.href = enlace.url;
+                caja.append(a);
+            }
+            pantalla.replaceChildren(caja);
+        }
+
+        // Convierte el megaLink en una fuente que el navegador pueda reproducir.
+        function cargarFuente(video) {
+            const mega = Platino.leerEnlaceMega(video.megaLink);
+
+            if (mega) {
+                // Reproductor oficial incrustable de MEGA: descifra y transmite el video,
+                // con play, pausa, volumen, progreso, duración y pantalla completa.
+                const marco = document.createElement("iframe");
+                marco.src = `https://mega.nz/embed/${mega.id}#${mega.clave}`;
+                marco.title = video.titulo;
+                marco.allow = "autoplay; fullscreen; encrypted-media; picture-in-picture";
+                marco.allowFullscreen = true;
+                pantalla.replaceChildren(marco);
+            } else if (/\.(mp4|webm|ogv)(\?.*)?$/i.test(video.megaLink)) {
+                // Archivo de video directo: reproductor HTML5 nativo.
+                const reproductor = document.createElement("video");
+                reproductor.controls = true;
+                reproductor.playsInline = true;
+                reproductor.preload = "metadata";
+                reproductor.src = video.megaLink;
+                reproductor.onerror = () => aviso("No se pudo reproducir este archivo.");
+                pantalla.replaceChildren(reproductor);
+            } else if (video.megaLink === "ENLACE_DE_MEGA") {
+                aviso("Este video de ejemplo aún no tiene enlace. Añade su megaLink en dbvideos.js.");
+            } else {
+                aviso("El enlace no es válido. Usa el formato https://mega.nz/file/ID#CLAVE");
+            }
+        }
+
+        if (actual) {
+            document.title = actual.titulo + " · Platino";
+            document.getElementById("titulo").textContent = actual.titulo;
+            document.getElementById("likes").textContent =
+                "👍 " + Number(actual.likes).toLocaleString("es") + " likes";
+            document.getElementById("meta").textContent = actual.categoria + " · " + actual.duracion;
+            document.getElementById("descripcion").textContent = actual.descripcion;
+            cargarFuente(actual);
+        } else {
+            document.getElementById("info").hidden = true;
+            aviso("No encontramos ese video.", { texto: "Volver al inicio", url: "Index.html" });
+        }
+
+        // Recomendaciones: aleatorias, sin repetidos y sin el video actual.
+        const vistos = new Set([id]);
+        const candidatos = videos.filter(v => !vistos.has(v.id) && vistos.add(v.id));
+
+        document.getElementById("lista").append(
+            ...Platino.mezclar(candidatos).slice(0, MAX_SUGERENCIAS).map(video => {
+                const item = Platino.crear("a", "sugerencia");
+                item.href = Platino.enlaceVideo(video);
+                const texto = Platino.crear("div");
+                texto.append(Platino.crear("h3", "", video.titulo),
+                             Platino.crear("p", "", video.duracion));
+                item.append(Platino.miniatura(video, false), texto);
+                return item;
+            }));
+    </script>
+</body>
+</html>

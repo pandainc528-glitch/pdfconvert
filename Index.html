@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Platino</title>
+    <link rel="stylesheet" href="Style.css">
+</head>
+<body>
+    <header class="barra">
+        <a class="logo" href="Index.html"><span class="logo-marca" aria-hidden="true">▶</span>PLATINO</a>
+        <form class="buscador" action="Index.html" role="search">
+            <input type="search" name="q" id="q" placeholder="Buscar videos…" aria-label="Buscar videos por nombre" autocomplete="off">
+            <button type="submit">Buscar</button>
+        </form>
+    </header>
+
+    <div class="pagina">
+        <nav class="categorias" id="categorias" aria-label="Categorías"></nav>
+        <main class="contenido">
+            <h1 id="encabezado"></h1>
+            <div class="galeria" id="galeria"></div>
+            <p class="vacio" id="vacio" hidden>No hay videos que coincidan. Prueba con otro nombre o categoría.</p>
+        </main>
+    </div>
+
+    <script src="dbvideos.js"></script>
+    <script>
+        const CATEGORIAS = [
+            ["Inicio", "🏠"], ["Populares", "🔥"], ["Asiatico", "🎮"], ["Creampie", "🎵"],
+            ["Gay", "🎬"], ["Lesbianas", "📺"], ["Estudiante", "🎓"], ["Familiar", "⚽"],
+            ["Caseros", "🎭"], ["BBW", "🔬"], ["Teen", "🐾"],
+            ["Hentai", "🚗"], ["Trios", "✈️"]
+        ];
+
+        const parametros = new URLSearchParams(location.search);
+        const pedida = parametros.get("cat");
+        let categoria = CATEGORIAS.some(c => c[0] === pedida) ? pedida : "Inicio";
+        const campo = document.getElementById("q");
+        campo.value = parametros.get("q") || "";
+        let busqueda = campo.value;
+
+        // Un solo orden aleatorio por visita.
+        const aleatorios = Platino.mezclar(videos);
+
+        // Ignora mayúsculas y tildes al buscar.
+        const normalizar = t => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+
+        function mostrar() {
+            const texto = normalizar(busqueda);
+            let lista = aleatorios;
+            if (texto) {
+                lista = lista.filter(v => normalizar(v.titulo).includes(texto));
+            } else if (categoria === "Populares") {
+                lista = [...videos].sort((a, b) => b.likes - a.likes).slice(0, 24);
+            } else if (categoria !== "Inicio") {
+                lista = lista.filter(v => v.categoria === categoria);
+            }
+
+            document.getElementById("encabezado").textContent =
+                texto ? `Resultados para «${busqueda.trim()}»` : categoria;
+
+            document.getElementById("galeria").replaceChildren(...lista.map(video => {
+                const tarjeta = Platino.crear("a", "tarjeta");
+                tarjeta.href = Platino.enlaceVideo(video);
+                tarjeta.append(Platino.miniatura(video, true), Platino.crear("h2", "", video.titulo));
+                return tarjeta;
+            }));
+            document.getElementById("vacio").hidden = lista.length > 0;
+
+            document.querySelectorAll(".categorias button").forEach(b =>
+                b.setAttribute("aria-pressed", String(!texto && b.dataset.cat === categoria)));
+        }
+
+        document.getElementById("categorias").append(...CATEGORIAS.map(([nombre, icono]) => {
+            const boton = Platino.crear("button");
+            boton.type = "button";
+            boton.dataset.cat = nombre;
+            const i = Platino.crear("span", "", icono);
+            i.setAttribute("aria-hidden", "true");
+            boton.append(i, nombre);
+            boton.onclick = () => {
+                categoria = nombre;
+                busqueda = campo.value = "";
+                history.replaceState(null, "", "?cat=" + encodeURIComponent(nombre));
+                mostrar();
+            };
+            return boton;
+        }));
+
+        document.querySelector(".buscador").addEventListener("submit", e => {
+            e.preventDefault();
+            busqueda = campo.value;
+            mostrar();
+        });
+        campo.addEventListener("input", () => { busqueda = campo.value; mostrar(); });
+
+        mostrar();
+    </script>
+</body>
+</html>
