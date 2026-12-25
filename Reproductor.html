@@ -1,112 +1,182 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Reproductor · Platino</title>
-    <link rel="stylesheet" href="Style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Reproductor | Sirma TV</title>
+  <link rel="stylesheet" href="Style.css">
 </head>
 <body>
-    <header class="barra">
-        <a class="logo" href="Index.html"><span class="logo-marca" aria-hidden="true">▶</span>PLATINO</a>
-        <form class="buscador" action="Index.html" role="search">
-            <input type="search" name="q" id="q" placeholder="Buscar videos…" aria-label="Buscar videos por nombre" autocomplete="off">
-            <button type="submit">Buscar</button>
-        </form>
-    </header>
+  <header class="cabecera">
+    <a class="logo" href="Index.html">SIRMA <span>TV</span></a>
+    <a class="boton rojo" id="volver" href="Index.html">← Volver</a>
+  </header>
 
-    <main class="vista">
-        <section class="principal">
-            <div class="pantalla" id="pantalla"></div>
-            <div class="info" id="info">
-                <div class="info-cabecera">
-                    <h1 id="titulo"></h1>
-                    <span class="likes" id="likes"></span>
-                </div>
-                <p class="meta" id="meta"></p>
-                <p class="descripcion" id="descripcion"></p>
-            </div>
-        </section>
-        <aside class="sugeridos">
-            <h2>Videos sugeridos</h2>
-            <div id="lista"></div>
-        </aside>
-    </main>
+  <main class="contenido">
+    <div class="pantalla" id="pantalla"></div>
+    <section class="info">
+      <h1 id="nombre"></h1>
+      <div class="datos" id="datos"></div>
+      <p class="resumen" id="resumen"></p>
+    </section>
+    <section class="episodios" id="episodios" hidden>
+      <select id="temporada" aria-label="Temporada"></select>
+      <div id="capitulos"></div>
+    </section>
+  </main>
 
-    <script src="dbvideos.js"></script>
-    <script>
-        const MAX_SUGERENCIAS = 10;
-        const id = new URLSearchParams(location.search).get("id");
-        const actual = videos.find(v => v.id === id);
-        const pantalla = document.getElementById("pantalla");
+  <script src="dbpeliculas.js"></script>
+  <script src="dbseries.js"></script>
+  <script>
+    const $ = id => document.getElementById(id);
 
-        function aviso(mensaje, enlace) {
-            const caja = Platino.crear("div", "aviso");
-            caja.append(Platino.crear("p", "", mensaje));
-            if (enlace) {
-                const a = Platino.crear("a", "", enlace.texto);
-                a.href = enlace.url;
-                caja.append(a);
-            }
-            pantalla.replaceChildren(caja);
-        }
+    /* ---------- Gestión de enlaces multimedia ---------- */
 
-        // Convierte el megaLink en una fuente que el navegador pueda reproducir.
-        function cargarFuente(video) {
-            const mega = Platino.leerEnlaceMega(video.megaLink);
+    // Enlace compartido de MEGA -> reproductor integrado oficial de MEGA.
+    // Admite  mega.nz/file/ID#CLAVE  y el formato antiguo  mega.nz/#!ID!CLAVE
+    function convertirMega(url) {
+      const ruta = url.pathname.match(/^\/(?:file|embed)\/([\w-]+)\/?$/);
+      let id, clave;
+      if (ruta) {
+        id = ruta[1];
+        clave = url.hash.slice(1);
+      } else {
+        const antiguo = url.hash.match(/^#!([\w-]+)!([\w-]+)/);
+        if (antiguo) [, id, clave] = antiguo;
+      }
+      return id && clave ? "https://mega.nz/embed/" + id + "#" + clave : null;
+    }
 
-            if (mega) {
-                // Reproductor oficial incrustable de MEGA: descifra y transmite el video,
-                // con play, pausa, volumen, progreso, duración y pantalla completa.
-                const marco = document.createElement("iframe");
-                marco.src = `https://mega.nz/embed/${mega.id}#${mega.clave}`;
-                marco.title = video.titulo;
-                marco.allow = "autoplay; fullscreen; encrypted-media; picture-in-picture";
-                marco.allowFullscreen = true;
-                pantalla.replaceChildren(marco);
-            } else if (/\.(mp4|webm|ogv)(\?.*)?$/i.test(video.megaLink)) {
-                // Archivo de video directo: reproductor HTML5 nativo.
-                const reproductor = document.createElement("video");
-                reproductor.controls = true;
-                reproductor.playsInline = true;
-                reproductor.preload = "metadata";
-                reproductor.src = video.megaLink;
-                reproductor.onerror = () => aviso("No se pudo reproducir este archivo.");
-                pantalla.replaceChildren(reproductor);
-            } else if (video.megaLink === "ENLACE_DE_MEGA") {
-                aviso("Este video de ejemplo aún no tiene enlace. Añade su megaLink en dbvideos.js.");
-            } else {
-                aviso("El enlace no es válido. Usa el formato https://mega.nz/file/ID#CLAVE");
-            }
-        }
+    function convertirYouTube(url) {
+      let id = null;
+      if (url.hostname === "youtu.be") id = url.pathname.slice(1);
+      else if (url.pathname === "/watch") id = url.searchParams.get("v");
+      else {
+        const m = url.pathname.match(/^\/(?:embed|shorts|live)\/([\w-]+)/);
+        if (m) id = m[1];
+      }
+      return /^[\w-]{11}$/.test(id || "") ? "https://www.youtube.com/embed/" + id + "?rel=0" : null;
+    }
 
-        if (actual) {
-            document.title = actual.titulo + " · Platino";
-            document.getElementById("titulo").textContent = actual.titulo;
-            document.getElementById("likes").textContent =
-                "👍 " + Number(actual.likes).toLocaleString("es") + " likes";
-            document.getElementById("meta").textContent = actual.categoria + " · " + actual.duracion;
-            document.getElementById("descripcion").textContent = actual.descripcion;
-            cargarFuente(actual);
-        } else {
-            document.getElementById("info").hidden = true;
-            aviso("No encontramos ese video.", { texto: "Volver al inicio", url: "Index.html" });
-        }
+    // Identifica el tipo de enlace y prepara la fuente
+    function prepararFuente(link) {
+      let url;
+      try { url = new URL(link); } catch { return null; }
+      const host = url.hostname.replace(/^(www|m)\./, "");
+      if (host === "mega.nz" || host === "mega.co.nz") return convertirMega(url);
+      if (["youtube.com", "youtu.be", "youtube-nocookie.com"].includes(host)) return convertirYouTube(url);
+      return null;
+    }
 
-        // Recomendaciones: aleatorias, sin repetidos y sin el video actual.
-        const vistos = new Set([id]);
-        const candidatos = videos.filter(v => !vistos.has(v.id) && vistos.add(v.id));
+    /* ---------- Interfaz ---------- */
 
-        document.getElementById("lista").append(
-            ...Platino.mezclar(candidatos).slice(0, MAX_SUGERENCIAS).map(video => {
-                const item = Platino.crear("a", "sugerencia");
-                item.href = Platino.enlaceVideo(video);
-                const texto = Platino.crear("div");
-                texto.append(Platino.crear("h3", "", video.titulo),
-                             Platino.crear("p", "", video.duracion));
-                item.append(Platino.miniatura(video, false), texto);
-                return item;
-            }));
-    </script>
+    function aviso(texto) {
+      const p = document.createElement("p");
+      p.className = "aviso";
+      p.textContent = texto;
+      $("pantalla").replaceChildren(p);
+    }
+
+    function reproducir(link, titulo) {
+      const fuente = prepararFuente(link);
+      if (!fuente) return aviso("Este video no está disponible: revisa que el enlace de MEGA o YouTube esté completo.");
+      const iframe = document.createElement("iframe");
+      iframe.src = fuente;
+      iframe.title = titulo;
+      iframe.allow = "autoplay; encrypted-media; fullscreen; picture-in-picture";
+      iframe.allowFullscreen = true;
+      iframe.referrerPolicy = "strict-origin-when-cross-origin";
+      $("pantalla").replaceChildren(iframe);
+    }
+
+    function ficha(nombre, datos, resumen) {
+      document.title = nombre + " | Sirma TV";
+      $("nombre").textContent = nombre;
+      $("resumen").textContent = resumen;
+      $("datos").replaceChildren(...datos.map(d => {
+        const s = document.createElement("span");
+        s.textContent = d;
+        return s;
+      }));
+    }
+
+    function estrellas(valor) {
+      const n = Math.max(0, Math.min(5, Math.round(valor)));
+      return "★".repeat(n) + "☆".repeat(5 - n);
+    }
+
+    function cargarPelicula(id) {
+      const p = peliculas.find(x => String(x.id) === id);
+      if (!p) return noEncontrado();
+      ficha(p.nombre, [p.anio, p.genero, p.duracion, estrellas(p.estrellas)], p.resumen);
+      reproducir(p.link, p.nombre);
+    }
+
+    function cargarSerie(id, capId) {
+      const serie = series.find(x => String(x.id) === id);
+      if (!serie) return noEncontrado();
+      $("volver").href = "Index.html#series";
+
+      let temporada = serie.temporadas[0];
+      let capitulo = null;
+      for (const t of serie.temporadas) {
+        const c = t.capitulos.find(x => String(x.id) === capId);
+        if (c) { temporada = t; capitulo = c; }
+      }
+
+      if (capitulo) {
+        ficha(serie.nombre,
+          ["Temporada " + temporada.numero, "Capítulo " + capitulo.numero + ": " + capitulo.nombre,
+           capitulo.duracion, estrellas(serie.estrellas)],
+          serie.resumen);
+        reproducir(capitulo.link, capitulo.nombre);
+      } else {
+        // Aún no se eligió capítulo: imagen principal de la serie
+        const img = document.createElement("img");
+        img.src = serie.miniatura;
+        img.alt = serie.nombre;
+        $("pantalla").replaceChildren(img);
+        ficha(serie.nombre, [serie.temporadas.length + " temporada(s)", estrellas(serie.estrellas)], serie.resumen);
+      }
+
+      $("episodios").hidden = false;
+      const selector = $("temporada");
+      serie.temporadas.forEach(t => selector.add(new Option("Temporada " + t.numero, t.numero)));
+      selector.value = temporada.numero;
+      selector.addEventListener("change", () => listarCapitulos(serie, selector.value, capId));
+      listarCapitulos(serie, selector.value, capId);
+    }
+
+    function listarCapitulos(serie, numero, capId) {
+      const temporada = serie.temporadas.find(t => String(t.numero) === String(numero));
+      $("capitulos").replaceChildren(...temporada.capitulos.map(c => {
+        const a = document.createElement("a");
+        a.className = "capitulo" + (String(c.id) === capId ? " activo" : "");
+        a.href = "Reproductor.html?serie=" + encodeURIComponent(serie.id) + "&cap=" + encodeURIComponent(c.id);
+        const img = document.createElement("img");
+        img.src = c.miniatura;
+        img.alt = "";
+        const texto = document.createElement("div");
+        const titulo = document.createElement("strong");
+        titulo.textContent = c.numero + ". " + c.nombre;
+        const duracion = document.createElement("small");
+        duracion.textContent = c.duracion;
+        texto.append(titulo, duracion);
+        a.append(img, texto);
+        return a;
+      }));
+    }
+
+    function noEncontrado() {
+      ficha("Contenido no encontrado", [], "Vuelve al inicio y elige otro título.");
+      aviso("No encontramos este contenido.");
+    }
+
+    const parametros = new URLSearchParams(location.search);
+    if (parametros.has("pelicula")) cargarPelicula(parametros.get("pelicula"));
+    else if (parametros.has("serie")) cargarSerie(parametros.get("serie"), parametros.get("cap"));
+    else noEncontrado();
+  </script>
 </body>
 </html>
