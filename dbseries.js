@@ -9,7 +9,7 @@
 const series = [
   {
     id: 1,
-    nombre: "Cortos de Blender (serie de prueba)",
+    nombre: "Padre de Familia",
     miniatura: "https://img.youtube.com/vi/eRsGyueVLvQ/hqdefault.jpg",
     resumen: "Serie de demostración para probar temporadas y capítulos.",
     estrellas: 5,
@@ -18,8 +18,8 @@ const series = [
         numero: 1,
         capitulos: [
           {
-            id: 1, numero: 1, nombre: "Big Buck Bunny",
-            link: "https://www.youtube.com/watch?v=aqz-KE-bpKQ",
+            id: 1, numero: 1, nombre: "El desempleado",
+            link: "https://mega.nz/file/o5Jy1bBT#azv2saRAFNB6wtPViz7DSMnFQkR6__mAMHuyGyquqko",
             miniatura: "https://img.youtube.com/vi/aqz-KE-bpKQ/mqdefault.jpg",
             duracion: "10 min"
           },
