@@ -20,7 +20,7 @@ const series = [
           {
             id: 1, numero: 1, nombre: "El desempleado",
             link: "https://mega.nz/file/o5Jy1bBT#azv2saRAFNB6wtPViz7DSMnFQkR6__mAMHuyGyquqko",
-            miniatura: "https://img.youtube.com/vi/aqz-KE-bpKQ/mqdefault.jpg",
+            miniatura: "https://seriesynovelas.org/padre-de-familia-capitulos-completos/",
             duracion: "10 min"
           },
           {
