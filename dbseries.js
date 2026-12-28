@@ -34,6 +34,12 @@ const series = [
             link: "https://mega.nz/file/N4pH2CxZ#fNSsLAncGouWH2NJQl4o-4i9FdDEAsxfE_IrCv-9kSg",
             miniatura: "https://imagenes.elpais.com/resizer/v2/JSD2Y4HMSRGN3J4WM3ERVF3OVM.webp?auth=c133988f4cc9749b4067c6cb576324568764b9f481a51ab15bf883b64432e4f6&width=414",
             duracion: "22 min"
+          },
+          {
+            id: 4, numero: 4, nombre: "La Maquina del Tiempo",
+            link: "https://mega.nz/file/txo1AQSS#cEME8B4-vygnvvVaz3ojG9q20JFkQ5YwEg4ccXKp7bQ",
+            miniatura: "https://imagenes.elpais.com/resizer/v2/JSD2Y4HMSRGN3J4WM3ERVF3OVM.webp?auth=c133988f4cc9749b4067c6cb576324568764b9f481a51ab15bf883b64432e4f6&width=414",
+            duracion: "22 min"
           }
         ]
       },
@@ -41,7 +47,7 @@ const series = [
         numero: 2,
         capitulos: [
           {
-            id: 4, numero: 1, nombre: "Tears of Steel",
+            id: 10, numero: 1, nombre: "Tears of Steel",
             link: "https://www.youtube.com/watch?v=R6MlUcmOul8",
             miniatura: "https://imagenes.elpais.com/resizer/v2/JSD2Y4HMSRGN3J4WM3ERVF3OVM.webp?auth=c133988f4cc9749b4067c6cb576324568764b9f481a51ab15bf883b64432e4f6&width=414",
             duracion: "12 min"
