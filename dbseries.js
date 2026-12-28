@@ -24,8 +24,8 @@ const series = [
             duracion: "10 min"
           },
           {
-            id: 2, numero: 2, nombre: "Sintel",
-            link: "https://www.youtube.com/watch?v=eRsGyueVLvQ",
+            id: 2, numero: 2, nombre: "El Tele-Adicto",
+            link: "https://mega.nz/file/xg5lzYzI#fUCUh5IMDxA4VsM15x3FbgFCQmXY9Ol3nMSZor7vu60",
             miniatura: "https://img.youtube.com/vi/eRsGyueVLvQ/mqdefault.jpg",
             duracion: "15 min"
           }
