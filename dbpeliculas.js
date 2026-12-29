@@ -12,14 +12,14 @@
 const peliculas = [
   {
     id: 1,
-    nombre: "Big Buck Bunny",
-    link: "https://www.youtube.com/watch?v=aqz-KE-bpKQ",
+    nombre: "Avengers: Doomsday",
+    link: "https://mega.nz/file/XCBECbAL#EQa_sf99tUrpApCMFM7zRxBcPXiJCu3fU7L6ZFbWVLE",
     miniatura: "https://img.youtube.com/vi/aqz-KE-bpKQ/hqdefault.jpg",
     resumen: "Un conejo enorme y pacífico decide dar una lección a tres roedores que lo molestan.",
     estrellas: 5,
-    duracion: "10 min",
+    duracion: "120 min",
     anio: 2008,
-    genero: "Animación / Comedia"
+    genero: "super héroes"
   },
   {
     id: 2,
