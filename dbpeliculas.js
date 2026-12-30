@@ -25,7 +25,7 @@ const peliculas = [
     id: 2,
     nombre: "Sintel",
     link: "https://www.youtube.com/watch?v=eRsGyueVLvQ",
-    miniatura: "https://mega.nz/embed/3eQ0EBpS#jpf33ibvDK1PSKiYB8_Q7c6UAh-e-sEGLwg0-qiO3pY",
+    miniatura:"https://mega.nz/file/feQH0aza#CpSqbb-bhbvSHnTvN5b81bInSJaLHniiX826tKQX3Zs",
     resumen: "Una joven emprende un largo viaje en busca del pequeño dragón que perdió.",
     estrellas: 5,
     duracion: "15 min",
